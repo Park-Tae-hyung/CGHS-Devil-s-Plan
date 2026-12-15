@@ -523,6 +523,24 @@ body{background:radial-gradient(1200px 700px at 10% -10%,#3b0b6b 0%,transparent 
 
 #planCards{display:block!important}
 @media(max-width:560px){.logo{font-size:17px;letter-spacing:.06em}.logo svg{width:26px;height:26px}.lvnum{font-size:28px}.lvname{font-size:22px}}
+
+/* v3.1 mobile modal fit: scrollable modal + always-visible join button */
+.modal{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(12px,env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom))}
+.modal.on{display:flex;flex-direction:column}
+.modal>.mbox,.modal>.vbox{margin:auto;flex-shrink:0;max-width:100%}
+#mJoin .mbox{padding-bottom:0}
+
+#mJoin .jbtnwrap{position:sticky;bottom:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,#130c2c 30%);margin:0 -2px}
+@media (max-width:520px),(max-height:760px){
+ #mJoin .mbox{padding:18px 18px 0;border-radius:18px}
+ #mJoin h3{font-size:24px;margin-bottom:2px}
+ #mJoin .mbox>p.mute{font-size:12px!important;margin-bottom:8px!important}
+ #mJoin .lb{margin-top:8px;font-size:12px}
+ #mJoin .field{padding:10px 14px;font-size:17px;margin-bottom:6px}
+ #mJoin .field.code{font-size:26px;padding:8px;letter-spacing:.3em}
+ #jRoomBanner{padding:8px!important;margin:4px 0 8px!important;font-size:14px}
+ #jRoomBanner small{font-size:11px}
+}
 </style>
 </head>
 
@@ -690,7 +708,7 @@ body{background:radial-gradient(1200px 700px at 10% -10%,#3b0b6b 0%,transparent 
   <label class="lb">닉네임 (최대 8자)</label><input class="field" id="jName" maxlength="8" autocomplete="off" placeholder="예: 수학악마">
   <label class="lb">비밀번호 (숫자 4자리 · 처음이면 새로 정하기)</label><input class="field" id="jPin" maxlength="4" inputmode="numeric" type="password" autocomplete="off" placeholder="••••">
   <div class="err" id="jErr"></div>
-  <button class="btn btn-red" id="jBtn" style="width:100%" onclick="Client.join()">계약서에 서명하고 입장</button>
+  <div class="jbtnwrap"><button class="btn btn-red" id="jBtn" style="width:100%" onclick="Client.join()">계약서에 서명하고 입장</button></div>
 </div></div>
 
 <div class="modal" id="mHost"><div class="mbox">
@@ -2452,6 +2470,8 @@ CUI.send=m=>{if(Solo.E)return setTimeout(()=>Solo.E.onMsg('me',m),0);if(Client.o
 (function(){const om=HUI.main.bind(HUI);HUI.main=function(E){let h=om(E);if(E.phase==='lobby'&&Host.qrData){h=`<div class="row" style="gap:18px;align-items:center;justify-content:center;margin-bottom:14px;flex-wrap:wrap"><img src="${Host.qrData}" onclick="Host.bigQR()" style="width:min(240px,30vw);background:#fff;padding:10px;border-radius:16px;cursor:zoom-in" alt="입장 QR"><div style="font:900 22px/1.5 sans-serif">📱 휴대폰 카메라로 QR을 찍으면<br>방 코드 <span style="color:var(--gold);letter-spacing:.2em">${E.code}</span>가 자동 입력돼요<br><small class="mute" style="font-weight:500">QR을 누르면 크게 보여요</small></div></div>`+h}return h}})();
 /* QR entry: room code banner + focus nickname */
 (function(){const oj=UI.openJoin.bind(UI);UI.openJoin=function(){oj();const q=new URLSearchParams(location.search).get('room');let b=$('#jRoomBanner');if(q){if(!b){b=document.createElement('div');b.id='jRoomBanner';b.style.cssText='text-align:center;font-weight:900;margin:6px 0 10px;padding:10px;border-radius:12px;background:linear-gradient(90deg,#ff2e8833,#7c3aed33)';$('#jCode').closest('.field')?$('#jCode').before(b):$('#jCode').parentNode.insertBefore(b,$('#jCode'))}b.innerHTML=`📱 QR로 찾은 방: <span style="color:#ffd23f;letter-spacing:.2em;font-size:1.3em">${q.toUpperCase()}</span><br><small style="font-weight:500">닉네임과 숫자 4자리 비밀번호만 입력하세요</small>`;setTimeout(()=>$('#jName').focus(),150)}}})();
+/* keep focused field visible when the phone keyboard opens */
+['jCode','jName','jPin'].forEach(id=>{const e=$('#'+id);if(e)e.addEventListener('focus',()=>setTimeout(()=>{try{e.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}} ,300))});
 /* student auto-rejoin after refresh */
 window.addEventListener('load',()=>{const q=new URLSearchParams(location.search);let s=null;try{s=JSON.parse(sessionStorage.getItem('dp3-login')||'null')}catch(e){}
   if(s&&q.get('room')&&q.get('room').toUpperCase()===s.code){$('#jCode').value=s.code;$('#jName').value=s.name;$('#jPin').value=s.pin;UI.open('mJoin');Client.join(true)}
